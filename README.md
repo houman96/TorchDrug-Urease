@@ -1,85 +1,71 @@
-# Generative Modeling of Urease Inhibitor Candidates with TorchDrug's GCPN and RGCN
+# TorchDrug Urease
 
-This project uses the Graph Convolutional Policy Network (GCPN) and Relational Graph Convolutional Network (RGCN) models provided by [TorchDrug](https://torchdrug.ai/) to generate candidate structures informed by reported urease inhibitors.
+A molecular generation project based on compounds with reported urease activity. This repository publishes the trained TorchDrug checkpoint, its Conda environment, and a figure from the original run.
 
-## Overview
+## Repository contents
 
-- **Objective**: Generate chemically valid candidate molecules related to reported urease inhibitors.
-- **Dataset**: Curated urease inhibitors from [BindingDB](https://www.bindingdb.org/).
-- **Models Used**:
-  - **GCPN**: Graph Convolutional Policy Network for goal-directed molecular graph generation.
-  - **RGCN**: Relational Graph Convolutional Network for capturing relational information in molecular graphs.
-- **Training Criteria**:
-  - **PPO**: Proximal Policy Optimization for reinforcement learning.
-  - **NLL**: Negative Log-Likelihood for supervised learning.
-- **Hardware**: Trained on NVIDIA RTX 2060 GPU.
-- **Training Details**:
-  - **Epochs**: 1000
-  - **Batch Size**: 16
-  - **Duration**: Approximately 8 hours
+| Files | Purpose |
+| --- | --- |
+| [`environment.yml`](environment.yml) | Pinned Conda environment |
+| [`Urease_GCPN_v5.part01`](Urease_GCPN_v5.part01), [`Urease_GCPN_v5.part02`](Urease_GCPN_v5.part02) | Two parts of the checkpoint ZIP archive |
+| [`output.png`](output.png) | Training curves from the reported run |
 
-## Methodology
+## Set up the environment
 
-### Data Preparation
+The Conda file targets **Linux x86-64** and pins Python 3.8.19, TorchDrug 0.2.1, PyTorch 1.12.1, CUDA Toolkit 11.6.2, and RDKit 2022.03.5. GPU access requires a compatible NVIDIA driver.
 
-The training dataset comprised compounds with reported urease activity from BindingDB. The dataset and training scripts are not included in this repository.
-
-### Installation
-
-This project was developed and tested using:
-
-- **TorchDrug version**: 0.2.1  
-- **CUDA version**: 11.6.2 
-- **Python version**: 3.8.19 
-- **Environment manager**: Conda
-
-On Linux x86-64, create the environment from the repository root:
+From the repository root, run:
 
 ```bash
 conda env create -f environment.yml
 conda activate torchdrug-urease
-python -c 'from importlib.metadata import version; import torch, torch_cluster, torch_scatter; from rdkit import rdBase; print(version("torchdrug"), torch.__version__, torch.version.cuda, torch.cuda.is_available(), rdBase.rdkitVersion)'
 ```
 
-The check prints the TorchDrug version, PyTorch version, CUDA build, GPU availability, and RDKit version. The CUDA build and GPU availability are separate checks. Use Conda to manage this stack. TorchDrug 0.2.1's PyPI metadata names `rdkit-pypi`, `fair-esm`, and `ninja`, which can produce `pip check` warnings even though the Conda packages provide RDKit, ESM, and the Ninja executable.
+Check the installation:
 
-### Model Architecture
+```bash
+python - <<'PY'
+from importlib.metadata import version
 
-The neural network architecture consists of 8 layers, each with 256 neurons. The RGCN model serves as the backbone for feature extraction, while the GCPN model facilitates the generation of novel molecular graphs.
+import torch
+import torch_cluster
+import torch_scatter
+import torchdrug
+from rdkit import rdBase
 
-### Training Procedure
+print("TorchDrug:", version("torchdrug"))
+print("PyTorch:", torch.__version__)
+print("CUDA build:", torch.version.cuda)
+print("CUDA available:", torch.cuda.is_available())
+print("RDKit:", rdBase.rdkitVersion)
+PY
+```
 
-The training process involves a combination of supervised and reinforcement learning:
+The CUDA build identifies the version PyTorch was built with. `CUDA available` reports whether PyTorch can access a GPU in the current session. TorchDrug's PyPI metadata may cause `pip check` to report `rdkit-pypi`, `fair-esm`, or `ninja` as missing because the Conda environment supplies the corresponding tools under different package names.
 
-- **Supervised Learning**: Utilizing NLL to guide the model in generating valid molecular structures.
-- **Reinforcement Learning**: Employing PPO to optimize specific molecular properties, such as drug-likeness and synthetic accessibility.
+## Restore the checkpoint
 
-The training was conducted over 1000 epochs with a batch size of 16, utilizing an NVIDIA RTX 2060 GPU, and completed in approximately 8 hours.
+Get both archive parts from the same commit and run these commands from the repository root. The checksum verifies the assembled ZIP before extraction.
 
-## Results
-
-The trained model generated candidate structures based on a scaffold from our previous paper. The training metrics and molecular property scores do not establish that the generated structures inhibit urease. Experimental activity and selectivity remain to be established for those structures.
-
-## TorchDrug Integration
-
-This project extensively utilizes TorchDrug's capabilities for molecular graph generation and property optimization. For more information on TorchDrug's molecule generation tutorial, visit the [official documentation](https://torchdrug.ai/docs/tutorials/generation.html).
-
-## References
-
-- Kazemzadeh, et al. "Design, Synthesis, and Biological Evaluation of Novel Urease Inhibitors." *ACS Omega*, 2022. [https://pubs.acs.org/doi/full/10.1021/acsomega.2c01028](https://pubs.acs.org/doi/full/10.1021/acsomega.2c01028)
-- TorchDrug Molecule Generation Tutorial: [https://torchdrug.ai/docs/tutorials/generation.html](https://torchdrug.ai/docs/tutorials/generation.html)
-- BindingDB Information: [https://www.bindingdb.org/bind/info.jsp](https://www.bindingdb.org/bind/info.jsp)
-
-## Recombination
-
-The model archive is split into two parts. Reassemble and test the ZIP archive before extracting it.
-
-### Recombine on Linux:
 ```bash
 cat Urease_GCPN_v5.part01 Urease_GCPN_v5.part02 > Urease_GCPN_v5_full.zip
-unzip -t Urease_GCPN_v5_full.zip && unzip Urease_GCPN_v5_full.zip
+printf '%s\n' 'db68c9b8151d741d2fc7ca77694f9e5c5f24e950f5836ad0a20be81d072fbb6e  Urease_GCPN_v5_full.zip' |
+  sha256sum --check &&
+  unzip -t Urease_GCPN_v5_full.zip &&
+  unzip Urease_GCPN_v5_full.zip
 ```
 
-## License
+The archive contains `Urease_GCPN_v5.pkl`. Only deserialize pickle files from sources you trust.
 
-This project is licensed under the Apache License 2.0.
+## Training and results
+
+The original run used a Graph Convolutional Policy Network (GCPN) with an eight-layer Relational Graph Convolutional Network (RGCN) backbone and a hidden dimension of 256. The author curated compounds with reported urease activity from [BindingDB](https://www.bindingdb.org/). Training combined supervised learning with negative log-likelihood and reinforcement learning with proximal policy optimization. The run used an NVIDIA GeForce RTX 2060, a batch size of 16, and 1,000 epochs, taking approximately eight hours. The candidate structures were based on a scaffold from the author's earlier urease study. [Kazemzadeh et al., *ACS Omega* (2022), DOI 10.1021/acsomega.2c01028](https://doi.org/10.1021/acsomega.2c01028)
+
+![Urease model training curves](output.png)
+
+The training curves describe model learning. Urease inhibition and selectivity remain unverified for the generated candidates. The original training dataset and scripts are unavailable in this repository, so the environment and checkpoint alone cannot reproduce the full training run.
+
+## References and license
+
+- [TorchDrug molecule-generation tutorial](https://torchdrug.ai/docs/tutorials/generation.html)
+- [Apache License 2.0](LICENSE)
