@@ -1,10 +1,10 @@
-# Generative Modeling of Urease Inhibitors with TorchDrug's GCPN and RGCN
+# Generative Modeling of Urease Inhibitor Candidates with TorchDrug's GCPN and RGCN
 
-This project focuses on the generation of novel urease inhibitors by leveraging the Graph Convolutional Policy Network (GCPN) and Relational Graph Convolutional Network (RGCN) models provided by [TorchDrug](https://torchdrug.ai/). The approach integrates reinforcement learning techniques to optimize molecular properties, aiming to discover potential therapeutic agents against urease-related diseases.
+This project uses the Graph Convolutional Policy Network (GCPN) and Relational Graph Convolutional Network (RGCN) models provided by [TorchDrug](https://torchdrug.ai/) to generate candidate structures informed by reported urease inhibitors.
 
 ## Overview
 
-- **Objective**: Generate novel, chemically valid urease inhibitors with optimized properties.
+- **Objective**: Generate chemically valid candidate molecules related to reported urease inhibitors.
 - **Dataset**: Curated urease inhibitors from [BindingDB](https://www.bindingdb.org/).
 - **Models Used**:
   - **GCPN**: Graph Convolutional Policy Network for goal-directed molecular graph generation.
@@ -22,7 +22,7 @@ This project focuses on the generation of novel urease inhibitors by leveraging 
 
 ### Data Preparation
 
-The dataset comprises validated urease inhibitors extracted from BindingDB. These molecules were preprocessed to ensure compatibility with TorchDrug's modeling requirements.
+The training dataset comprised compounds with reported urease activity from BindingDB. The dataset and training scripts are not included in this repository.
 
 ### Installation
 
@@ -33,7 +33,15 @@ This project was developed and tested using:
 - **Python version**: 3.8.19 
 - **Environment manager**: Conda
 
-To replicate the environment, please use the provided `environment.yml` file.
+On Linux x86-64, create the environment from the repository root:
+
+```bash
+conda env create -f environment.yml
+conda activate torchdrug-urease
+python -c 'from importlib.metadata import version; import torch, torch_cluster, torch_scatter; from rdkit import rdBase; print(version("torchdrug"), torch.__version__, torch.version.cuda, torch.cuda.is_available(), rdBase.rdkitVersion)'
+```
+
+The check prints the TorchDrug version, PyTorch version, CUDA build, GPU availability, and RDKit version. The CUDA build and GPU availability are separate checks. Use Conda to manage this stack. TorchDrug 0.2.1's PyPI metadata names `rdkit-pypi`, `fair-esm`, and `ninja`, which can produce `pip check` warnings even though the Conda packages provide RDKit, ESM, and the Ninja executable.
 
 ### Model Architecture
 
@@ -50,7 +58,7 @@ The training was conducted over 1000 epochs with a batch size of 16, utilizing a
 
 ## Results
 
-The trained model successfully generated novel urease inhibitor candidates exhibiting desirable chemical properties. These molecules demonstrate potential for further experimental validation and development. The backbone was selected from our previous paper. The results gave insight on the subtitution for designing potent urease inhibitors.
+The trained model generated candidate structures based on a scaffold from our previous paper. The training metrics and molecular property scores do not establish that the generated structures inhibit urease. Experimental activity and selectivity remain to be established for those structures.
 
 ## TorchDrug Integration
 
@@ -64,12 +72,12 @@ This project extensively utilizes TorchDrug's capabilities for molecular graph g
 
 ## Recombination
 
-The model file is split into multiple parts to keep the size under 25 MB for upload constraints.
+The model archive is split into two parts. Reassemble and test the ZIP archive before extracting it.
 
 ### Recombine on Linux:
 ```bash
 cat Urease_GCPN_v5.part01 Urease_GCPN_v5.part02 > Urease_GCPN_v5_full.zip
-unzip Urease_GCPN_v5_full.zip
+unzip -t Urease_GCPN_v5_full.zip && unzip Urease_GCPN_v5_full.zip
 ```
 
 ## License
